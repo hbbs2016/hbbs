@@ -17,12 +17,12 @@ let fb = null; // 동적 로드된 Firebase SDK 함수 보관 객체
            허용하도록 설정해 주세요. (자세한 방법은 README.md 참고)
    -------------------------------------------------------------------------- */
 const firebaseConfig = {
-  apiKey: 'YOUR_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
-  messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-  appId: 'YOUR_APP_ID',
+  apiKey: 'AIzaSyBtR2U4-CrLLTcag6wH00HpszN7ls9EXmw',
+  authDomain: 'hanbaek-bangsaengi.firebaseapp.com',
+  projectId: 'hanbaek-bangsaengi',
+  storageBucket: 'hanbaek-bangsaengi.firebasestorage.app',
+  messagingSenderId: '686099419028',
+  appId: '1:686099419028:web:42e90b1b3c025f05774981'
 };
 
 // 기본으로 자동 생성할 카테고리 목록 (DB가 완전히 비어 있고 관리자 로그인 시 1회 실행)
