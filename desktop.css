@@ -1,0 +1,202 @@
+/* ==========================================================================
+   한백고 방생이 — 데스크톱 전용 레이아웃 (900px 이상)
+   - 헤더 중앙 통합 내비게이션 탭
+   - 넓은 마스트헤드 요약 카드 + 인라인 필터 도구 막대
+   - 3~4열 미디어 그리드, 좌우 분할 재생 모달·관리자 작업공간
+   ========================================================================== */
+
+/* 모바일 전용 요소 숨김 */
+.mobile-bottom-nav,
+.sheet-backdrop {
+  display: none !important;
+}
+
+/* 헤더 레이아웃: 좌(로고) · 중앙(탭) · 우(테마·로그인) */
+.header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 28px;
+}
+
+.brand {
+  justify-self: start;
+}
+
+.desktop-header-tabs {
+  justify-self: center;
+}
+
+.header-actions {
+  justify-self: end;
+}
+
+/* 메인 컨테이너 여백 */
+.app-main {
+  padding: 28px 28px 64px;
+}
+
+/* 요약 마스트헤드 — 순수 화이트/블랙 카드 + 정제된 내부 2색 강조 바 */
+.overview-card {
+  padding: 28px 32px;
+  margin-bottom: 24px;
+}
+
+.overview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.overview-heading {
+  max-width: 600px;
+}
+
+.overview-title {
+  font-size: clamp(1.65rem, 2.3vw, 2.1rem);
+}
+
+.overview-stats {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.stat-pill {
+  min-width: 100px;
+  padding: 12px 18px;
+}
+
+/* 검색·정렬·카테고리 도구 막대 (여유 있는 데스크톱 바) */
+.controls-surface {
+  padding: 16px 18px;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.search-sort-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.custom-dropdown {
+  min-width: 164px;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 224px;
+  transform-origin: top right;
+}
+
+/* 데스크톱 영상·플레이리스트 그리드 (넓은 화면에 맞춰 3~4열) */
+.media-grid {
+  grid-template-columns: repeat(auto-fill, minmax(276px, 1fr));
+  gap: 22px;
+}
+
+.playlist-grid {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 26px;
+}
+
+/* 데스크톱 관리자 작업공간: 좌측 고정 입력 폼 + 우측 목록 */
+.admin-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.form-panel {
+  position: sticky;
+  top: 86px;
+}
+
+@media (max-width: 1120px) {
+  .admin-split-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-panel {
+    position: static;
+  }
+}
+
+/* 데스크톱 날짜 선택기 팝오버 */
+.date-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 308px;
+  transform-origin: top left;
+}
+
+/* 데스크톱 재생 모달: 좌우 2분할 (플레이어 + 사이드 목록) */
+.modal-backdrop {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.player-shell {
+  max-width: 1240px;
+  height: min(86vh, 780px);
+  border-radius: var(--radius-xl);
+}
+
+.player-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.player-main {
+  overflow-y: auto;
+  padding: 20px 22px 24px;
+}
+
+.player-sidebar {
+  border-left: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-low);
+}
+
+.side-list {
+  overflow-y: auto;
+}
+
+@media (max-width: 1080px) {
+  .player-layout {
+    grid-template-columns: minmax(0, 1fr) 316px;
+  }
+}
+
+/* 데스크톱 대화상자 모달 */
+.dialog-shell {
+  max-width: 440px;
+  border-radius: var(--radius-xl);
+  padding: 26px;
+}
+
+.dialog-shell-sm {
+  max-width: 400px;
+}
+
+/* 데스크톱 토스트 위치 */
+.toast-container {
+  right: 24px;
+  bottom: 24px;
+  align-items: flex-end;
+}
+
+/* 데스크톱 푸터 */
+.footer-inner {
+  padding: 20px 28px;
+}
