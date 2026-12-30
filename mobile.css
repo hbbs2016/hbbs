@@ -1,0 +1,597 @@
+/* ==========================================================================
+   한백고 방생이 — 모바일 전용 레이아웃 (899px 이하)
+   - 컴팩트 상단 앱 바 + 하단 고정 내비게이션 바 (엄지 조작 중심)
+   - 가로 스와이프 카테고리 필터 칩 레일
+   - 바텀시트형 정렬 드롭다운 · 달력 날짜 선택기 · 모달
+   - 재생 모달 상단 영상 고정 + 하단 목록 스크롤
+   ========================================================================== */
+
+/* 데스크톱 헤더 중앙 탭 숨김 (하단 고정 바 사용) */
+.desktop-header-tabs {
+  display: none !important;
+}
+
+/* 하단 고정 탭 바 높이만큼 본문 여백 확보 */
+body {
+  padding-bottom: calc(74px + env(safe-area-inset-bottom));
+}
+
+/* 컴팩트 모바일 상단 앱 바 */
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+}
+
+.brand {
+  gap: 9px;
+  padding: 2px 4px 2px 2px;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+}
+
+.brand-title {
+  font-size: 0.96rem;
+}
+
+.brand-sub {
+  display: none;
+}
+
+.header-actions {
+  gap: 6px;
+}
+
+.icon-pill-btn {
+  width: 38px;
+  height: 38px;
+}
+
+#open-login-btn {
+  min-height: 38px;
+  padding: 0 13px;
+  font-size: 0.82rem;
+}
+
+#open-login-btn .icon {
+  display: none;
+}
+
+/* 모바일에서는 관리자 이동 버튼을 하단 내비게이션 바에 배치해 헤더 혼잡 방지 */
+#open-admin-btn {
+  display: none;
+}
+
+#logout-btn {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+}
+
+/* 메인 컨테이너 */
+.app-main {
+  padding: 12px 14px 28px;
+}
+
+/* 연결 미완료 안내 배너 — 모바일 컴팩트 스타일 */
+.notice-banner {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  gap: 10px;
+  border-radius: 16px;
+  flex-wrap: nowrap;
+}
+
+.notice-action {
+  margin-left: 4px;
+  padding: 0 10px;
+}
+
+.notice-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+
+.notice-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.notice-title {
+  font-size: 0.86rem;
+}
+
+.notice-desc {
+  font-size: 0.8rem;
+}
+
+/* 모바일 요약 카드 — 컴팩트한 인라인 지표 스트립 */
+.overview-card {
+  padding: 16px 16px 14px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+}
+
+.overview-top {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.overview-accent-line {
+  width: 52px;
+  height: 3px;
+  margin-bottom: 8px;
+}
+
+.overview-title {
+  font-size: 1.18rem;
+  line-height: 1.28;
+}
+
+.overview-desc {
+  margin-top: 4px;
+  font-size: 0.84rem;
+}
+
+/* 모바일 3열 숫자 지표 — 얇은 구분선으로 묶은 단일 바 */
+.overview-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 10px 4px;
+  border-radius: 14px;
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+}
+
+.stat-pill {
+  min-width: 0;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  align-items: center;
+  text-align: center;
+}
+
+.stat-pill + .stat-pill {
+  border-left: 1px solid var(--md-outline-variant);
+}
+
+.stat-pill dt {
+  font-size: 0.72rem;
+}
+
+.stat-pill dd {
+  font-size: 1.12rem;
+}
+
+.breakdown-area {
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.breakdown-legend {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 10px -16px 0;
+  padding: 2px 16px 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+}
+
+.breakdown-legend::-webkit-scrollbar {
+  display: none;
+}
+
+.legend-chip {
+  flex-shrink: 0;
+}
+
+/* 모바일 검색 · 정렬 · 가로 스와이프 필터 레일 */
+.controls-surface {
+  padding: 12px;
+  gap: 10px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+}
+
+.search-sort-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.search-input {
+  min-height: 44px;
+  font-size: 0.92rem;
+}
+
+.custom-dropdown {
+  width: 100%;
+}
+
+.dropdown-trigger {
+  min-height: 44px;
+}
+
+/* 가로 스크롤 카테고리 칩 레일 (세로로 길어지지 않게 한 줄 유지) */
+#category-filter-list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 0 -12px;
+  padding: 2px 12px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+}
+
+#category-filter-list::-webkit-scrollbar {
+  display: none;
+}
+
+#category-filter-list .filter-chip {
+  flex-shrink: 0;
+  min-height: 38px;
+}
+
+/* 결과 수 바 */
+.results-bar {
+  margin-bottom: 10px;
+}
+
+/* 모바일 영상 카드 그리드 (좁은 화면 1열, 태블릿/가로 2열) */
+.media-grid {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.playlist-grid {
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 600px) {
+  .media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .playlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.card-body {
+  padding: 13px 14px 14px;
+}
+
+.card-title {
+  font-size: 0.96rem;
+}
+
+/* 모바일 관리자 화면 */
+.admin-panel-header {
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.admin-badge-tile {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+}
+
+.admin-title {
+  font-size: 1.15rem;
+}
+
+.admin-tabs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: var(--radius-pill);
+  gap: 4px;
+}
+
+.admin-tab {
+  min-height: 40px;
+  padding: 0 8px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.admin-split-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.surface-panel {
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.manage-row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.manage-thumb {
+  width: 92px;
+}
+
+.manage-actions {
+  width: 100%;
+  justify-content: flex-end;
+  border-top: 1px solid var(--md-outline-variant);
+  padding-top: 6px;
+}
+
+/* 모바일 바텀시트 배경 딤 레이어 */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  background: var(--backdrop-bg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fade-in var(--dur-fast) ease;
+}
+
+/* 모바일 커스텀 정렬 드롭다운 → 바텀시트 */
+.dropdown-menu {
+  position: fixed;
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 115;
+  width: 100%;
+  min-width: 0;
+  padding: 20px 14px max(22px, env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  box-shadow: var(--shadow-lg);
+  transform-origin: bottom center;
+  animation: sheet-up var(--dur-med) var(--ease-expressive);
+}
+
+.dropdown-menu::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: -8px auto 14px;
+  border-radius: var(--radius-pill);
+  background: var(--md-outline-variant);
+}
+
+.dropdown-option {
+  padding: 14px 16px;
+  border-radius: 16px;
+}
+
+.dropdown-option-title {
+  font-size: 0.96rem;
+}
+
+/* 모바일 커스텀 달력 날짜 선택기 → 바텀시트 */
+.date-popover {
+  position: fixed;
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 115;
+  width: 100%;
+  padding: 20px 18px max(24px, env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  box-shadow: var(--shadow-lg);
+  transform-origin: bottom center;
+  animation: sheet-up var(--dur-med) var(--ease-expressive);
+}
+
+.date-popover::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: -8px auto 14px;
+  border-radius: var(--radius-pill);
+  background: var(--md-outline-variant);
+}
+
+.cal-day {
+  height: 42px;
+  font-size: 0.9rem;
+}
+
+@keyframes sheet-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 모바일 모달 → 바텀시트형 */
+.modal-backdrop {
+  padding: 0;
+  align-items: flex-end;
+}
+
+.player-shell {
+  height: 94dvh;
+  max-height: 94dvh;
+  border-radius: 24px 24px 0 0;
+}
+
+.player-modal-header {
+  padding: 12px 14px;
+}
+
+.player-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 모바일에서 영상 플레이어를 상단에 고정해 목록 탐색 중에도 계속 시청 가능 */
+.player-main {
+  overflow: visible;
+  padding: 12px 14px 14px;
+  gap: 12px;
+}
+
+.player-aspect {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-radius: 14px;
+}
+
+.player-sidebar {
+  flex: 1;
+  border-left: 0;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.side-list {
+  overflow: visible;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.player-actions {
+  justify-content: stretch;
+}
+
+.player-nav-controls {
+  flex: 1;
+}
+
+.player-nav-controls .btn {
+  flex: 1;
+}
+
+#player-youtube-link {
+  width: 100%;
+  min-height: 44px;
+}
+
+.dialog-shell {
+  max-width: 100%;
+  border-radius: 24px 24px 0 0;
+  padding: 24px 18px max(28px, env(safe-area-inset-bottom));
+}
+
+/* 모바일 하단 고정 내비게이션 바 */
+.mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+  background: var(--header-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 52px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  transition: color var(--dur-fast) ease;
+}
+
+.bottom-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  transition: background-color var(--dur-med) var(--ease-expressive),
+              transform var(--dur-fast) ease;
+}
+
+.bottom-nav-pill svg {
+  width: 20px;
+  height: 20px;
+}
+
+.bottom-nav-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bottom-nav-item.is-active {
+  color: var(--md-primary);
+}
+
+.bottom-nav-item.is-active .bottom-nav-pill {
+  background: var(--md-primary-container);
+  color: var(--md-primary);
+}
+
+.bottom-nav-admin.is-active {
+  color: var(--md-secondary);
+}
+
+.bottom-nav-admin.is-active .bottom-nav-pill {
+  background: var(--md-secondary-container);
+  color: var(--md-secondary);
+}
+
+.bottom-nav-item:active .bottom-nav-pill {
+  transform: scale(0.92);
+}
+
+/* 모바일 토스트: 하단 탭 바 위 중앙에 배치 */
+.toast-container {
+  left: 14px;
+  right: 14px;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  align-items: center;
+}
+
+/* 모바일 푸터 */
+.footer-inner {
+  padding: 16px 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
