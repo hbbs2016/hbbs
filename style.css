@@ -1857,6 +1857,20 @@ body.modal-open {
   align-items: start;
 }
 
+.admin-tabpanel,
+.surface-panel,
+.manage-list,
+.manage-row,
+.queue-editor-list,
+.picker-list,
+.queue-item,
+.picker-item,
+.mini-info,
+.manage-info {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .surface-panel {
   padding: 24px;
   border-radius: var(--radius-xl);
@@ -2451,6 +2465,11 @@ body.modal-open {
   font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.picker-item .btn {
+  flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -2469,7 +2488,7 @@ body.modal-open {
   padding: 20px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
 }

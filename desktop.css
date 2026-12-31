@@ -11,6 +11,112 @@
   display: none !important;
 }
 
+/* 데스크톱 가독성 스케일 (큰 모니터에서도 글자가 작아 보이지 않도록 상향) */
+html {
+  font-size: 17px;
+}
+
+body {
+  font-size: 0.96rem;
+}
+
+.brand-title {
+  font-size: 1.08rem;
+}
+
+.brand-sub {
+  font-size: 0.78rem;
+}
+
+.btn {
+  min-height: 42px;
+  font-size: 0.92rem;
+}
+
+.seg-tab {
+  min-height: 42px;
+  font-size: 0.94rem;
+}
+
+.search-input,
+.dropdown-trigger {
+  min-height: 46px;
+  font-size: 0.94rem;
+}
+
+.filter-chip {
+  min-height: 38px;
+  font-size: 0.88rem;
+}
+
+.results-count {
+  font-size: 0.92rem;
+}
+
+.card-title {
+  font-size: 1.04rem;
+}
+
+.cat-badge {
+  font-size: 0.8rem;
+  padding: 4px 11px;
+}
+
+.meta-date {
+  font-size: 0.85rem;
+}
+
+.playlist-desc {
+  font-size: 0.92rem;
+}
+
+.playlist-footer-cue {
+  font-size: 0.86rem;
+}
+
+.manage-title {
+  font-size: 0.96rem;
+}
+
+.manage-sub,
+.mini-date {
+  font-size: 0.84rem;
+}
+
+.mini-title {
+  font-size: 0.88rem;
+}
+
+.field-label {
+  font-size: 0.9rem;
+}
+
+.field-hint {
+  font-size: 0.84rem;
+}
+
+.text-input {
+  min-height: 46px;
+  font-size: 0.94rem;
+}
+
+.admin-tab {
+  min-height: 42px;
+  font-size: 0.92rem;
+}
+
+.side-title {
+  font-size: 0.9rem;
+}
+
+.side-meta {
+  font-size: 0.8rem;
+}
+
+.footer-brand {
+  font-size: 0.9rem;
+}
+
 /* 헤더 레이아웃: 좌(로고) · 중앙(탭) · 우(테마·로그인) */
 .header-inner {
   display: grid;
@@ -121,12 +227,17 @@
 
 @media (max-width: 1120px) {
   .admin-split-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .form-panel {
     position: static;
   }
+}
+
+/* 플레이리스트 편집 폼은 항목이 많아 자연스럽게 전체 스크롤 */
+#playlist-form {
+  position: static;
 }
 
 /* 데스크톱 날짜 선택기 팝오버 */
