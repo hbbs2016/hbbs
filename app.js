@@ -28,6 +28,14 @@ const firebaseConfig = {
 // 기본으로 자동 생성할 카테고리 목록 (DB가 완전히 비어 있고 관리자 로그인 시 1회 실행)
 const DEFAULT_CATEGORIES = ['체육대회', '홍보영상', '한백제'];
 
+/* --------------------------------------------------------------------------
+   (선택) YouTube Data API v3 키
+   - 비워 두면 공식 유튜브 정보 API(oEmbed)로 영상 '제목'을 자동 입력해요.
+   - 여기에 YouTube Data API v3 키를 넣으면 '제목'과 정확한 '업로드 날짜(연·월·일)'를
+     함께 자동으로 채워 줘요. (Google Cloud Console에서 도메인 제한 권장)
+   -------------------------------------------------------------------------- */
+const YOUTUBE_API_KEY = '';
+
 // 테마 저장 키 및 허용된 유튜브 호스트 목록
 const THEME_STORAGE_KEY = 'hbbs-theme';
 const CATEGORY_TONE_COUNT = 8;
@@ -80,6 +88,14 @@ const state = {
   editingCategoryId: null,
   editingPlaylistId: null,
   playlistFormVideoIds: [],
+
+  // 유튜브 링크 메타데이터 자동 채우기 상태
+  lastFetchedYoutubeId: '',
+  lastAutoTitle: '',
+  lastAutoDate: '',
+  detectedTitleYear: null,
+  metaFetchTimer: null,
+  metaFetchController: null,
 
   // 재생 모달 상태
   player: {
@@ -172,13 +188,18 @@ const el = {
   videoUrlPreview: document.getElementById('video-url-preview'),
   videoPreviewImg: document.getElementById('video-preview-img'),
   videoPreviewId: document.getElementById('video-preview-id'),
+  videoFetchStatus: document.getElementById('video-fetch-status'),
+  videoRefetchBtn: document.getElementById('video-refetch-btn'),
+  videoYearApplyBtn: document.getElementById('video-year-apply-btn'),
   videoTitleInput: document.getElementById('video-title-input'),
   datePicker: document.getElementById('date-picker'),
   videoDateInput: document.getElementById('video-date-input'),
   datePickerToggle: document.getElementById('date-picker-toggle'),
   datePickerPopover: document.getElementById('date-picker-popover'),
+  calPrevYear: document.getElementById('cal-prev-year'),
   calPrevMonth: document.getElementById('cal-prev-month'),
   calNextMonth: document.getElementById('cal-next-month'),
+  calNextYear: document.getElementById('cal-next-year'),
   calMonthLabel: document.getElementById('cal-month-label'),
   calDaysGrid: document.getElementById('cal-days-grid'),
   calTodayBtn: document.getElementById('cal-today-btn'),
@@ -1240,13 +1261,16 @@ function renderCategoryChipsRow(container, categoryIds) {
 function getFilteredVideos() {
   const query = state.searchQuery.trim().toLowerCase();
   const hasCatFilter = state.selectedCategoryIds.size > 0;
+  const requiredCatIds = hasCatFilter ? Array.from(state.selectedCategoryIds) : [];
 
   return state.videos
     .filter((video) => {
       if (query && !video.title.toLowerCase().includes(query)) return false;
       if (hasCatFilter) {
-        const matched = video.categoryIds.some((id) => state.selectedCategoryIds.has(id));
-        if (!matched) return false;
+        // 선택한 카테고리를 모두 포함한 영상만 표시 (AND 조건)
+        const videoCatSet = new Set(video.categoryIds);
+        const matchedAll = requiredCatIds.every((id) => videoCatSet.has(id));
+        if (!matchedAll) return false;
       }
       return true;
     })
@@ -1291,8 +1315,9 @@ function renderVideoView() {
   }
 
   const filtered = getFilteredVideos();
+  const multiCatActive = state.selectedCategoryIds.size >= 2;
   const baseLabel = hasActiveFilters
-    ? `검색 결과 ${filtered.length}편`
+    ? (multiCatActive ? `모두 포함한 영상 ${filtered.length}편` : `검색 결과 ${filtered.length}편`)
     : `전체 영상 ${filtered.length}편`;
   el.videoResultsCount.textContent = state.previewMode ? `${baseLabel} (미리보기 예시)` : baseLabel;
 
@@ -1316,10 +1341,11 @@ function renderVideoView() {
   }
 
   if (filtered.length === 0) {
+    const multiCatActive = state.selectedCategoryIds.size >= 2;
     renderStateBox(el.videoStateBox, {
       icon: ICONS.searchOff,
-      title: '조건에 맞는 영상이 없어요',
-      desc: '다른 검색어나 카테고리로 다시 찾아보세요.',
+      title: multiCatActive ? '선택한 카테고리를 모두 포함한 영상이 없어요' : '조건에 맞는 영상이 없어요',
+      desc: multiCatActive ? '다른 조합으로 고르거나 필터를 초기화해 보세요.' : '다른 검색어나 카테고리로 다시 찾아보세요.',
       actionLabel: '필터 초기화',
       onAction: resetFilters,
     });
@@ -1849,9 +1875,162 @@ function renderAdminVideoCategories() {
   });
 }
 
-function updateVideoLinkPreview() {
+/**
+ * 제목에서 4자리 연도(예: 2025, 2026년, 2024학년도)를 안전하게 찾습니다.
+ */
+function extractYearFromTitle(title) {
+  if (!title) return null;
+  const match = String(title).match(/(?:^|[^\d])((?:19|20)\d{2})(?:년|학년도|[^\d]|$)/);
+  return match ? match[1] : null;
+}
+
+/**
+ * ISO 업로드 시각(publishedAt)을 로컬 기준 YYYY-MM-DD 문자열로 변환합니다.
+ */
+function parsePublishedDateToLocal(isoStr) {
+  if (!isoStr) return '';
+  const dt = new Date(isoStr);
+  if (Number.isNaN(dt.getTime())) return '';
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function setVideoFetchStatus(message, tone = '') {
+  if (!message) {
+    el.videoFetchStatus.textContent = '';
+    el.videoFetchStatus.className = 'preview-status';
+    el.videoFetchStatus.hidden = true;
+    return;
+  }
+  el.videoFetchStatus.textContent = message;
+  el.videoFetchStatus.className = tone ? `preview-status is-${tone}` : 'preview-status';
+  el.videoFetchStatus.hidden = false;
+}
+
+function updateYearApplyButton(year) {
+  state.detectedTitleYear = year || null;
+  if (!year) {
+    el.videoYearApplyBtn.hidden = true;
+    el.videoYearApplyBtn.textContent = '';
+    return;
+  }
+  el.videoYearApplyBtn.textContent = `${year}년(01-01)으로 입력`;
+  el.videoYearApplyBtn.hidden = false;
+}
+
+function cancelPendingMetadataFetch() {
+  if (state.metaFetchTimer) {
+    window.clearTimeout(state.metaFetchTimer);
+    state.metaFetchTimer = null;
+  }
+  if (state.metaFetchController) {
+    state.metaFetchController.abort();
+    state.metaFetchController = null;
+  }
+}
+
+/**
+ * 유튜브 링크에서 제목과 (YouTube Data API 키 설정 시) 업로드 날짜를 자동 입력합니다.
+ */
+async function fetchYoutubeMetadata(youtubeId, { force = false } = {}) {
+  if (!youtubeId) return;
+  if (!force && state.lastFetchedYoutubeId === youtubeId) return;
+
+  cancelPendingMetadataFetch();
+  const controller = new AbortController();
+  state.metaFetchController = controller;
+  state.lastFetchedYoutubeId = youtubeId;
+
+  updateYearApplyButton(null);
+  setVideoFetchStatus('영상 정보를 불러오는 중이에요...', 'loading');
+  el.videoRefetchBtn.disabled = true;
+
+  let fetchedTitle = '';
+  let fetchedDate = '';
+
+  try {
+    // 1순위: YouTube Data API v3 키가 설정돼 있으면 제목 + 정확한 업로드 날짜 조회
+    const apiKey = String(YOUTUBE_API_KEY || '').trim();
+    if (apiKey) {
+      try {
+        const apiUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${encodeURIComponent(youtubeId)}&key=${encodeURIComponent(apiKey)}`;
+        const apiRes = await fetch(apiUrl, { signal: controller.signal });
+        if (apiRes.ok) {
+          const data = await apiRes.json();
+          const snippet = data?.items?.[0]?.snippet;
+          if (snippet) {
+            fetchedTitle = String(snippet.title || '').trim();
+            fetchedDate = parsePublishedDateToLocal(snippet.publishedAt);
+          }
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+        // Data API 호출 실패 시 아래 oEmbed로 자동 대체
+      }
+    }
+
+    // 2순위: 공식 YouTube oEmbed (API 키 없이도 공개·일부공개 영상 제목 자동 조회)
+    if (!fetchedTitle) {
+      const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${youtubeId}`)}&format=json`;
+      const res = await fetch(oembedUrl, { signal: controller.signal });
+      if (res.ok) {
+        const data = await res.json();
+        fetchedTitle = String(data?.title || '').trim();
+      }
+    }
+
+    if (controller.signal.aborted) return;
+
+    const currentTitle = el.videoTitleInput.value.trim();
+    const canFillTitle = force || !currentTitle || currentTitle === state.lastAutoTitle;
+    if (fetchedTitle && canFillTitle) {
+      el.videoTitleInput.value = fetchedTitle;
+      state.lastAutoTitle = fetchedTitle;
+    }
+
+    const currentDate = el.videoDateInput.value.trim();
+    const todayStr = getTodayInputValue();
+    const canFillDate = force || !currentDate || currentDate === todayStr || currentDate === state.lastAutoDate;
+    if (fetchedDate && canFillDate) {
+      el.videoDateInput.value = fetchedDate;
+      state.lastAutoDate = fetchedDate;
+    }
+
+    if (fetchedTitle && fetchedDate) {
+      updateYearApplyButton(null);
+      setVideoFetchStatus('제목과 업로드 날짜를 자동으로 채웠어요.', 'ok');
+    } else if (fetchedTitle) {
+      const detectedYear = extractYearFromTitle(fetchedTitle);
+      if (detectedYear && !fetchedDate) {
+        updateYearApplyButton(detectedYear);
+        setVideoFetchStatus('제목을 자동으로 채웠어요. 업로드 날짜는 직접 확인해 선택해 주세요.', 'ok');
+      } else {
+        updateYearApplyButton(null);
+        setVideoFetchStatus('제목을 자동으로 채웠어요. 정확한 업로드 날짜는 직접 확인해 주세요.', 'ok');
+      }
+    } else {
+      setVideoFetchStatus('영상 정보를 자동으로 불러오지 못했어요. 제목과 날짜를 직접 입력해 주세요.', 'warn');
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    setVideoFetchStatus('영상 정보를 자동으로 불러오지 못했어요. 제목과 날짜를 직접 입력해 주세요.', 'warn');
+  } finally {
+    if (state.metaFetchController === controller) {
+      state.metaFetchController = null;
+    }
+    el.videoRefetchBtn.disabled = false;
+  }
+}
+
+function updateVideoLinkPreview({ autoFetch = true } = {}) {
   const id = extractYoutubeId(el.videoUrlInput.value);
   if (!id) {
+    cancelPendingMetadataFetch();
+    state.lastFetchedYoutubeId = '';
+    setVideoFetchStatus('');
+    updateYearApplyButton(null);
     el.videoUrlPreview.hidden = true;
     return;
   }
@@ -1862,10 +2041,22 @@ function updateVideoLinkPreview() {
   const wrap = el.videoUrlPreview.querySelector('.preview-thumb-wrap');
   wrap.replaceChildren(freshImg);
   attachThumbnailFallback(freshImg, id, wrap);
+
+  if (autoFetch && id !== state.lastFetchedYoutubeId) {
+    cancelPendingMetadataFetch();
+    state.metaFetchTimer = window.setTimeout(() => {
+      state.metaFetchTimer = null;
+      fetchYoutubeMetadata(id, { force: false });
+    }, 350);
+  }
 }
 
 function resetVideoForm() {
+  cancelPendingMetadataFetch();
   state.editingVideoId = null;
+  state.lastFetchedYoutubeId = '';
+  state.lastAutoTitle = '';
+  state.lastAutoDate = '';
   state.videoFormCategoryIds.clear();
   el.videoFormTitle.textContent = '새 영상 등록';
   el.videoFormSubmitBtn.textContent = '영상 등록';
@@ -1874,6 +2065,8 @@ function resetVideoForm() {
   el.videoTitleInput.value = '';
   el.videoDateInput.value = getTodayInputValue();
   if (state.datePickerOpen) setDatePickerOpen(false);
+  setVideoFetchStatus('');
+  updateYearApplyButton(null);
   el.videoUrlPreview.hidden = true;
   setInlineError(el.videoFormError, '');
   renderAdminVideoCategories();
@@ -1883,8 +2076,12 @@ function resetVideoForm() {
 function startEditVideo(video) {
   switchView('admin');
   switchAdminTab('videos');
+  cancelPendingMetadataFetch();
 
   state.editingVideoId = video.id;
+  state.lastFetchedYoutubeId = video.youtubeId;
+  state.lastAutoTitle = '';
+  state.lastAutoDate = '';
   state.videoFormCategoryIds = new Set(getValidCategories(video.categoryIds).map((c) => c.id));
   el.videoFormTitle.textContent = '영상 정보 수정';
   el.videoFormSubmitBtn.textContent = '변경 사항 저장';
@@ -1892,8 +2089,10 @@ function startEditVideo(video) {
   el.videoUrlInput.value = `https://www.youtube.com/watch?v=${video.youtubeId}`;
   el.videoTitleInput.value = video.title;
   el.videoDateInput.value = video.uploadDate || getTodayInputValue();
+  setVideoFetchStatus('');
+  updateYearApplyButton(null);
   setInlineError(el.videoFormError, '');
-  updateVideoLinkPreview();
+  updateVideoLinkPreview({ autoFetch: false });
   renderAdminVideoCategories();
   renderAdminVideoList();
 
@@ -2820,6 +3019,10 @@ function bindEvents() {
   el.datePickerToggle.addEventListener('click', () => {
     setDatePickerOpen(!state.datePickerOpen);
   });
+  el.calPrevYear.addEventListener('click', () => {
+    state.calViewYear -= 1;
+    renderCalendar();
+  });
   el.calPrevMonth.addEventListener('click', () => {
     state.calViewMonth -= 1;
     if (state.calViewMonth < 0) {
@@ -2834,6 +3037,10 @@ function bindEvents() {
       state.calViewMonth = 0;
       state.calViewYear += 1;
     }
+    renderCalendar();
+  });
+  el.calNextYear.addEventListener('click', () => {
+    state.calViewYear += 1;
     renderCalendar();
   });
   el.calTodayBtn.addEventListener('click', () => {
@@ -2867,7 +3074,18 @@ function bindEvents() {
   el.adminTabPlaylists.addEventListener('click', () => switchAdminTab('playlists'));
 
   // 관리자: 영상 폼
-  el.videoUrlInput.addEventListener('input', updateVideoLinkPreview);
+  el.videoUrlInput.addEventListener('input', () => updateVideoLinkPreview({ autoFetch: true }));
+  el.videoRefetchBtn.addEventListener('click', () => {
+    const id = extractYoutubeId(el.videoUrlInput.value);
+    if (id) fetchYoutubeMetadata(id, { force: true });
+  });
+  el.videoYearApplyBtn.addEventListener('click', () => {
+    if (!state.detectedTitleYear) return;
+    const nextDate = `${state.detectedTitleYear}-01-01`;
+    el.videoDateInput.value = nextDate;
+    state.lastAutoDate = nextDate;
+    showToast(`${state.detectedTitleYear}년으로 맞췄어요. 필요하면 월·일도 수정해 주세요.`);
+  });
   el.videoForm.addEventListener('submit', handleVideoFormSubmit);
   el.videoFormCancelBtn.addEventListener('click', resetVideoForm);
   el.adminVideoSearch.addEventListener('input', (e) => {
