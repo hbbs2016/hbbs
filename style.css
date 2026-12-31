@@ -1857,6 +1857,20 @@ body.modal-open {
   align-items: start;
 }
 
+.admin-tabpanel,
+.surface-panel,
+.manage-list,
+.manage-row,
+.queue-editor-list,
+.picker-list,
+.queue-item,
+.picker-item,
+.mini-info,
+.manage-info {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .surface-panel {
   padding: 24px;
   border-radius: var(--radius-xl);
@@ -2035,28 +2049,40 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 12px;
 }
 
+.cal-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .cal-month-label {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 800;
   letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .cal-nav-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--md-outline-variant);
   border-radius: 50%;
   background: var(--md-surface-container-low);
   color: var(--md-on-surface);
   transition: background-color var(--dur-fast) ease;
+}
+
+.cal-nav-btn-sm svg {
+  width: 15px;
+  height: 15px;
 }
 
 .cal-nav-btn:hover {
@@ -2139,16 +2165,48 @@ body.modal-open {
   border-top: 1px solid var(--md-outline-variant);
 }
 
-/* 유튜브 링크 실시간 미리보기 */
+/* 유튜브 링크 실시간 미리보기 및 자동 정보 상태 */
 .link-preview {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
   margin-bottom: 16px;
   border-radius: var(--radius-md);
   background: var(--md-surface-container-low);
   border: 1px solid color-mix(in srgb, var(--accent-green-mark) 40%, var(--md-outline-variant));
+}
+
+.preview-top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-status {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--md-on-surface-variant);
+}
+
+.preview-status.is-ok {
+  color: var(--md-secondary);
+}
+
+.preview-status.is-loading {
+  color: var(--md-primary);
+}
+
+.preview-status.is-warn {
+  color: var(--md-error);
+}
+
+.preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .preview-thumb-wrap {
@@ -2407,6 +2465,11 @@ body.modal-open {
   font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.picker-item .btn {
+  flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -2425,7 +2488,7 @@ body.modal-open {
   padding: 20px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
 }
